@@ -29,6 +29,13 @@ Cleaning (why each step exists)
   typed in English letters, so native-script text does not belong
   in the training data.
 - Drop texts shorter than 10 characters (too little signal).
+- Scrub personal data: 20 Newsgroups post bodies contain historical
+  third-party email addresses and phone numbers. Every text passes
+  through scrub_pii(), which replaces email-shaped text with
+  [EMAIL] and phone-shaped digit runs with [PHONE] before anything
+  is written to disk. The committed dataset therefore carries no
+  real addresses or numbers; the placeholders also stop the model
+  from learning "contains an @ sign" as an English feature.
 
 Sampling
 --------
@@ -62,6 +69,24 @@ NATIVE_RANGES = [
 ]
 
 
+EMAIL_RE = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
+# Phone-shaped runs: optional +, then 7+ digits possibly split by
+# spaces, dashes, dots or parentheses. Short digit runs (years,
+# scores) are left alone.
+PHONE_RE = re.compile(r"\+?\d[\d\s().-]{5,}\d")
+
+
+def scrub_pii(text):
+    """Replace email addresses and phone numbers with placeholders."""
+    text = EMAIL_RE.sub("[EMAIL]", text)
+
+    def _phone(match):
+        digits = sum(ch.isdigit() for ch in match.group(0))
+        return "[PHONE]" if digits >= 7 else match.group(0)
+
+    return PHONE_RE.sub(_phone, text)
+
+
 def is_roman(text):
     """True if the text is (almost) all plain Latin letters."""
     if not isinstance(text, str):
@@ -87,7 +112,8 @@ def load_dravidian(path, not_label):
     df = df[df["text"].apply(is_roman)]              # Roman script only
     df = df[df["text"].str.strip().str.len() >= 10]  # too-short rows out
     print(f"  {path}: {before} rows -> {len(df)} usable Roman rows")
-    return df["text"].str.strip().str.replace(r"\s+", " ", regex=True)
+    cleaned = df["text"].str.strip().str.replace(r"\s+", " ", regex=True)
+    return cleaned.apply(scrub_pii)
 
 
 def load_english(n):
@@ -99,7 +125,7 @@ def load_english(n):
     texts = []
     for doc in news.data:
         # Take the beginning of each post, like a short comment.
-        excerpt = re.sub(r"\s+", " ", doc).strip()[:300]
+        excerpt = scrub_pii(re.sub(r"\s+", " ", doc).strip())[:300]
         if len(excerpt) >= 10 and is_roman(excerpt):
             texts.append(excerpt)
     print(f"  20 Newsgroups: {len(news.data)} posts -> {len(texts)} usable excerpts")
