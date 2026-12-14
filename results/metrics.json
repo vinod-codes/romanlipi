@@ -1,12 +1,12 @@
 {
   "test_size": 3200,
   "train_size": 12800,
-  "accuracy": 0.9678,
+  "accuracy": 0.9672,
   "per_class": {
     "english": {
-      "precision": 0.9937,
+      "precision": 0.9912,
       "recall": 0.9838,
-      "f1": 0.9887,
+      "f1": 0.9875,
       "support": 800
     },
     "kannada": {
@@ -17,14 +17,14 @@
     },
     "malayalam": {
       "precision": 0.9786,
-      "recall": 0.97,
-      "f1": 0.9743,
+      "recall": 0.9712,
+      "f1": 0.9749,
       "support": 800
     },
     "tamil": {
-      "precision": 0.9655,
-      "recall": 0.9437,
-      "f1": 0.9545,
+      "precision": 0.9653,
+      "recall": 0.94,
+      "f1": 0.9525,
       "support": 800
     }
   },
@@ -38,9 +38,9 @@
     "rows_true_cols_pred": [
       [
         787,
-        13,
+        12,
         0,
-        0
+        1
       ],
       [
         1,
@@ -49,16 +49,16 @@
         16
       ],
       [
-        0,
-        13,
-        776,
-        11
+        1,
+        12,
+        777,
+        10
       ],
       [
-        4,
-        28,
+        5,
+        30,
         13,
-        755
+        752
       ]
     ]
   }
